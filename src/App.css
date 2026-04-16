@@ -1,0 +1,101 @@
+body{
+  background: linear-gradient(
+    135deg,
+    #667eea,
+    #764ba2,
+    #ff758c
+  );
+  background-size: 200% 200%;
+  animation: gradientMove 10s ease infinite;
+}
+
+.bottles-container {
+  height: 93dvh;
+  display: flex;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+}
+
+.bottle-container {
+  transition: all 0.25s ease;
+  cursor: pointer;
+  margin-right: 30px;
+  width: 100px;
+  height: 230px;
+  display: flex;
+  flex-direction: column-reverse;
+  border-bottom-left-radius: 50px;
+  border-bottom-right-radius: 50px;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  padding-top: 10px;
+  cursor: pointer;
+}
+
+
+.last-color-container {
+  border-radius: 0px 0px 50px 50px;
+}
+
+.unselected-bottle-container {
+  position: relative;
+  border-radius: 18px 18px 50px 50px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 -10px 20px rgba(0, 0, 0, 0.2),
+    0 4px 10px rgba(0, 0, 0, 0.15);
+
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+.selected-bottle-container {
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 
+    0 0 20px rgba(255,255,255,0.4),
+    0 0 40px rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.4);
+}
+
+.red {
+  --color: #ff3b3b;
+  --color-dark: #b30000;
+}
+
+.orange {
+  --color: #ff922b;
+  --color-dark: #d9480f;
+}
+
+.yellow {
+  --color: #ffd43b;
+  --color-dark: #e0a800;
+}
+
+.green {
+  --color: #38d9a9;
+  --color-dark: #099268;
+}
+
+.cyan {
+  --color: #3bc9db;
+  --color-dark: #0b7285;
+}
+
+.blue {
+  --color: #4dabf7;
+  --color-dark: #1c7ed6;
+}
+
+.lime {
+  --color: #94d82d;
+  --color-dark: #5c940d;
+}
+
+.pink {
+  --color: #ff6bcb;
+  --color-dark: #c2255c;
+}
