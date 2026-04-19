@@ -1,12 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import './App.css'
 
 function App() {
-  const [win, setWin] = useState(false);
   const [pouring, setPouring] = useState(null);
   const [pourDirection, setPourDirection] = useState(null);
   const [receiving, setReceiving] = useState(null);
   const [bottles, setBottles] = useState([{ id: 1, colors: ['red', 'blue', 'orange', 'red'], }, { id: 2, colors: ['orange', 'red', 'blue', 'orange'], }, { id: 3, colors: ['blue', 'orange', 'red', 'blue'] }, { id: 4, colors: [] }, { id: 5, colors: [] }])
+
+  const bottleCapacity = 4
+
+  const win = bottles.every((item) => {
+    if (item.colors.length === 0) return true;
+
+    if (item.colors.length === bottleCapacity) {
+      return item.colors.every((color) => color === item.colors[0])
+    }
+    return false
+  }) && bottles.some((item) => item.colors.length > 0)
+
 
   const [selectedBottle, setSelectedBottle] = useState(null);
   const handleSelectedBottle = (bottleId) => {
@@ -24,7 +35,7 @@ function App() {
     }
   }
 
-  const bottleCapacity = 4
+
   const handleMove = (bottleId) => {
     const sourceBottle = bottles.find((item) => item.id === selectedBottle);
     const destinationBottle = bottles.find((item) => item.id === bottleId);
@@ -73,25 +84,6 @@ function App() {
     return true
   }
 
-  const checkWinCondition = (updateBottles) => {
-    const allBottlesWin = updateBottles.every((item) => {
-      if (item.colors.length === 0) return true;
-
-      if (item.colors.length === bottleCapacity) {
-        return item.colors.every((color) => color === item.colors[0])
-      }
-      return false
-    })
-
-    const hasAnyColor = updateBottles.some((item) => item.colors.length > 0)
-
-    setWin(allBottlesWin && hasAnyColor)
-  }
-
-
-  useEffect(() => {
-    checkWinCondition(bottles)
-  }, [bottles])
 
   const colorMap = {
     red: ["#ff3b3b", "#b30000"],
@@ -101,6 +93,7 @@ function App() {
     orange: ["#ff922b", "#d9480f"],
     pink: ["#ff6bcb", "#c2255c"],
   };
+
   return (
     <>
       <div className='bottles-container'>
