@@ -1,37 +1,42 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 
 function App() {
   const [win, setWin] = useState(false);
+  const [pouring, setPouring] = useState(null);
+  const [pourDirection, setPourDirection] = useState(null);
+  const [receiving, setReceiving] = useState(null);
   const [bottles, setBottles] = useState([{ id: 1, colors: ['red', 'blue', 'orange', 'red'], }, { id: 2, colors: ['orange', 'red', 'blue', 'orange'], }, { id: 3, colors: ['blue', 'orange', 'red', 'blue'] }, { id: 4, colors: [] }, { id: 5, colors: [] }])
 
   const [selectedBottle, setSelectedBottle] = useState(null);
   const handleSelectedBottle = (bottleId) => {
+    if (win || pouring !== null) return false;
+
     if (selectedBottle === null) {
       setSelectedBottle(bottleId)
     } else if (selectedBottle === bottleId) {
       setSelectedBottle(null)
     } else {
-      handleMove(bottleId)
-      setSelectedBottle(null)
+      const moved = handleMove(bottleId)
+      if (moved) {
+        setSelectedBottle(null)
+      }
     }
   }
 
   const bottleCapacity = 4
   const handleMove = (bottleId) => {
-    if (win) return;
-
     const sourceBottle = bottles.find((item) => item.id === selectedBottle);
     const destinationBottle = bottles.find((item) => item.id === bottleId);
     const sourceCount = sourceBottle.colors.length;
     const destinationCount = destinationBottle.colors.length;
+    const sourceTop = sourceBottle.colors[sourceCount - 1]
+    const destTop = destinationBottle.colors[destinationCount - 1]
+    const direction = sourceBottle.id < destinationBottle.id ? 'right' : 'left';
 
-
-    if (sourceCount === 0) return;
-    if (destinationCount === bottleCapacity) return;
-    if (destinationCount !== 0) {
-      if (sourceBottle.colors[sourceCount - 1] !== destinationBottle.colors[destinationCount - 1]) return
-    }
+    if (sourceCount === 0) return false;
+    if (destinationCount === bottleCapacity) return false;
+    if (destinationCount !== 0 && sourceTop !== destTop) return false;
 
     const movingColor = sourceBottle.colors[sourceBottle.colors.length - 1];
     let count = 0;
@@ -54,8 +59,18 @@ function App() {
       return item
     })
 
-    setBottles(newBottles)
-    checkWinCondition(newBottles);
+    setPouring(sourceBottle.id);
+    setReceiving(destinationBottle.id);
+    setPourDirection(direction);
+
+    setTimeout(() => {
+      setBottles(newBottles)
+      setPouring(null);
+      setReceiving(null);
+      setPourDirection(null);
+    }, 300)
+
+    return true
   }
 
   const checkWinCondition = (updateBottles) => {
@@ -73,6 +88,11 @@ function App() {
     setWin(allBottlesWin && hasAnyColor)
   }
 
+
+  useEffect(() => {
+    checkWinCondition(bottles)
+  }, [bottles])
+
   const colorMap = {
     red: ["#ff3b3b", "#b30000"],
     blue: ["#4dabf7", "#1c7ed6"],
@@ -85,7 +105,7 @@ function App() {
     <>
       <div className='bottles-container'>
         {bottles.map((item) => (
-          <div key={item.id} className={`bottle-container ${selectedBottle === item.id ? "selected-bottle-container" : "unselected-bottle-container"}`} onClick={() => handleSelectedBottle(item.id)}>
+          <div key={item.id} className={`bottle-container ${pouring === item.id ? `pouring ${pourDirection}` : ''} ${receiving === item.id ? 'receiving' : ''} ${selectedBottle === item.id ? "selected-bottle-container" : "unselected-bottle-container"}`} onClick={() => handleSelectedBottle(item.id)}>
 
             {item.colors.map((color, index) => {
               const [light, dark] = colorMap[color] || ["#ccc", "#999"];
