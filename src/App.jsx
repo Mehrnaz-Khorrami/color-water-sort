@@ -1,11 +1,21 @@
 import { useState } from 'react'
 import './App.css'
+import Win from './win/Win';
 
 function App() {
   const [pouring, setPouring] = useState(null);
   const [pourDirection, setPourDirection] = useState(null);
   const [receiving, setReceiving] = useState(null);
-  const [bottles, setBottles] = useState([{ id: 1, colors: ['red', 'blue', 'orange', 'red'], }, { id: 2, colors: ['orange', 'red', 'blue', 'orange'], }, { id: 3, colors: ['blue', 'orange', 'red', 'blue'] }, { id: 4, colors: [] }, { id: 5, colors: [] }])
+
+  const initialBottles = [
+    { id: 1, colors: ['red', 'blue', 'orange', 'red'] },
+    { id: 2, colors: ['orange', 'red', 'blue', 'orange'] },
+    { id: 3, colors: ['blue', 'orange', 'red', 'blue'] },
+    { id: 4, colors: [] },
+    { id: 5, colors: [] }
+  ];
+  
+  const [bottles, setBottles] = useState(initialBottles);
 
   const bottleCapacity = 4
 
@@ -85,6 +95,13 @@ function App() {
   }
 
 
+  const handleRestart = () => {
+    setBottles(initialBottles);
+    setSelectedBottle(null);
+    setPouring(null);
+    setReceiving(null);
+  };
+
   const colorMap = {
     red: ["#ff3b3b", "#b30000"],
     blue: ["#4dabf7", "#1c7ed6"],
@@ -96,6 +113,7 @@ function App() {
 
   return (
     <>
+      <Win open={win} onRestart={handleRestart}/>
       <div className='bottles-container'>
         {bottles.map((item) => (
           <div key={item.id} className={`bottle-container ${pouring === item.id ? `pouring ${pourDirection}` : ''} ${receiving === item.id ? 'receiving' : ''} ${selectedBottle === item.id ? "selected-bottle-container" : "unselected-bottle-container"}`} onClick={() => handleSelectedBottle(item.id)}>
