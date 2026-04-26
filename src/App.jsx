@@ -1,11 +1,18 @@
 import { useState } from 'react'
 import './App.css'
 import Win from './win/Win';
+import Timer
+  from './timer/Timer';
+import StartGame from './start/StartGame';
 
 function App() {
   const [pouring, setPouring] = useState(null);
   const [pourDirection, setPourDirection] = useState(null);
   const [receiving, setReceiving] = useState(null);
+  const [resetKey, setResetKey] = useState(0);
+  const [selectedBottle, setSelectedBottle] = useState(null);
+  const [playerName, setPlayerName] = useState("");
+  const [showModal, setShowModal] = useState(true);
 
   const initialBottles = [
     { id: 1, colors: ['red', 'blue', 'orange', 'red'] },
@@ -14,7 +21,7 @@ function App() {
     { id: 4, colors: [] },
     { id: 5, colors: [] }
   ];
-  
+
   const [bottles, setBottles] = useState(initialBottles);
 
   const bottleCapacity = 4
@@ -29,7 +36,6 @@ function App() {
   }) && bottles.some((item) => item.colors.length > 0)
 
 
-  const [selectedBottle, setSelectedBottle] = useState(null);
   const handleSelectedBottle = (bottleId) => {
     if (win || pouring !== null) return false;
 
@@ -94,12 +100,22 @@ function App() {
     return true
   }
 
+  const handleNameSubmit = (name) => {
+    setPlayerName(name);
+    setShowModal(false);
+  };
 
   const handleRestart = () => {
-    setBottles(initialBottles);
+    setBottles(initialBottles.map(b => ({
+      ...b,
+      colors: [...b.colors]
+    })));
+
     setSelectedBottle(null);
     setPouring(null);
     setReceiving(null);
+
+    setResetKey(prev => prev + 1);
   };
 
   const colorMap = {
@@ -113,7 +129,22 @@ function App() {
 
   return (
     <>
-      <Win open={win} onRestart={handleRestart}/>
+      {/* import components */}
+      <Win open={win} onRestart={handleRestart} />
+
+      <div className='header-game'>
+        <div>
+        {playerName && (
+          <div className="player-name">
+             {playerName} 👤
+          </div>
+        )}
+        </div>
+        <Timer key={resetKey} isRunning={!win} />
+      </div>
+
+
+      {/* main Dom */}
       <div className='bottles-container'>
         {bottles.map((item) => (
           <div key={item.id} className={`bottle-container ${pouring === item.id ? `pouring ${pourDirection}` : ''} ${receiving === item.id ? 'receiving' : ''} ${selectedBottle === item.id ? "selected-bottle-container" : "unselected-bottle-container"}`} onClick={() => handleSelectedBottle(item.id)}>
@@ -134,6 +165,7 @@ function App() {
             })}
           </div>
         ))}
+        {showModal && <StartGame onSubmit={handleNameSubmit} />}
       </div >
     </>
   )
